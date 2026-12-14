@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missió Fotosíntesi: La successió a la natura (PCMAT)</title>
+    <style>
+        :root {
+            --bg-page: #f3f6f1;
+            --surface: #ffffff;
+            --forest: #1b4332;
+            --leaf-green: #2d6a4f;
+            --moss: #40916c;
+            --mint-soft: #e9f5ee;
+            --amber: #d97706;
+            --amber-soft: #fef3c7;
+            --ink: #1e293b;
+            --ink-muted: #475569;
+            --border-light: #d1ddd6;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Verdana', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Garantia de pantalla única sense scroll vertical */
+        html, body {
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            background-image: radial-gradient(#cbd5c8 1px, transparent 1px);
+            background-size: 22px 22px;
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 14px;
+            gap: 6px;
+        }
+
+        /* Capçalera compacta */
+        .top-bar {
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 6px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid var(--border-light);
+            box-shadow: 0 2px 8px rgba(27, 67, 50, 0.06);
+            flex-shrink: 0;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-home {
+            background: var(--mint-soft);
+            color: var(--forest);
+            border: 2px solid #95d5b2;
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .btn-home:hover {
+            background: #d8f3dc;
+        }
+
+        .brand-titles h1 {
+            font-size: 0.98rem;
+            color: var(--forest);
+        }
+
+        .brand-titles p {
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+        }
+
+        /* Pestanyes clicables per saltar lliurement entre els 3 reptes */
+        .quests-track {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quest-pill {
+            padding: 5px 11px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.76rem;
+            background: #f1f5f9;
+            color: var(--ink-muted);
+            border: 2px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .quest-pill:hover {
+            border-color: var(--moss);
+            background: var(--mint-soft);
+            color: var(--forest);
+        }
+
+        .quest-pill.current {
+            background: var(--amber-soft);
+            color: #92400e;
+            border-color: #f59e0b;
+            box-shadow: 0 2px 0 #d97706;
+        }
+
+        .quest-pill.done {
+            background: #d8f3dc;
+            color: var(--forest);
+            border-color: var(--moss);
+        }
+
+        .quest-pill.done.current {
+            background: var(--amber-soft);
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+
+        /* Graella principal ajustada a l'alçada disponible sense scroll */
+        .main-grid {
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 14px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            border: 2px solid var(--border-light);
+            box-shadow: 0 3px 12px rgba(27, 67, 50, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* Visor Botànic */
+        .garden-stage {
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #ffffff 0%, #f8faf8 100%);
+        }
+
+        .petri-dish {
+            position: relative;
+            padding: 8px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            border: 3px solid #94a3b8;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.12), 0 6px 16px rgba(15, 23, 42, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 1;
+        }
+
+        canvas {
+            display: block;
+            border-radius: 50%;
+            background: #1e2420;
+            width: min(300px, 43vh);
+            height: min(300px, 43vh);
+        }
+
+        .visor-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .species-selector {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .btn-species {
+            padding: 5px 10px;
+            border-radius: 9px;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-species.active {
+            background: var(--forest);
+            border-color: var(--forest);
+            color: white;
+        }
+
+        .growth-mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f1f5f9;
+            padding: 3px 8px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-growth {
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            cursor: pointer;
+        }
+
+        .btn-growth.active {
+            background: white;
+            color: var(--forest);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .btn-replay {
+            background: var(--moss);
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Targeta del Repte Actual */
+        .quest-card {
+            background: var(--mint-soft);
+            border: 2px solid #95d5b2;
+            border-radius: 12px;
+            padding: 8px 12px;
+        }
+
+        .quest-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .quest-badge {
+            background: var(--forest);
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 7px;
+        }
+
+        .pcmat-inline {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-chip {
+            padding: 3px 9px;
+            border-radius: 7px;
+            border: 2px solid var(--moss);
+            background: white;
+            color: var(--forest);
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-chip:hover {
+            background: #d8f3dc;
+        }
+
+        .btn-chip.checked {
+            background: var(--leaf-green);
+            border-color: var(--forest);
+            color: white;
+        }
+
+        .quest-text {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--forest);
+            line-height: 1.3;
+        }
+
+        .btn-next-quest {
+            display: none;
+            width: 100%;
+            margin-top: 6px;
+            padding: 6px;
+            background: var(--amber);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #b45309;
+        }
+
+        /* Control de gir */
+        .dial-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 7px 12px;
+            transition: opacity 0.2s;
+        }
+
+        .dial-box.locked {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .dial-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .angle-num {
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: var(--forest);
+            background: var(--mint-soft);
+            padding: 1px 9px;
+            border-radius: 7px;
+            border: 2px solid #95d5b2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #cbd5e1;
+            accent-color: var(--leaf-green);
+            cursor: pointer;
+        }
+
+        .nudge-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+            margin-top: 5px;
+        }
+
+        .btn-nudge {
+            padding: 4px 2px;
+            border-radius: 7px;
+            border: 1.5px solid #cbd5e1;
+            background: white;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .btn-nudge:hover {
+            background: #f1f5f9;
+        }
+
+        /* Barra de Llum Solar */
+        .sun-box {
+            background: #fffbeb;
+            border: 2px solid #fcd34d;
+            border-radius: 12px;
+            padding: 7px 12px;
+        }
+
+        .sun-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: #78350f;
+        }
+
+        .light-track {
+            width: 100%;
+            height: 12px;
+            background: #fef3c7;
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1.5px solid #f59e0b;
+        }
+
+        .light-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #22c55e);
+            transition: width 0.25s ease;
+        }
+
+        /* Dra. Flora */
+        .flora-panel {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 7px 10px;
+            display: flex;
+            gap: 9px;
+            align-items: flex-start;
+        }
+
+        .flora-avatar-box {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            background: #d8f3dc;
+            border: 2px solid var(--moss);
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flora-speech-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .flora-top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .flora-name {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--forest);
+        }
+
+        .btn-hint {
+            background: var(--amber);
+            color: white;
+            border: none;
+            padding: 3px 9px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+
+        .speech-bubble {
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 0.78rem;
+            color: var(--ink);
+            line-height: 1.3;
+        }
+
+        .hint-drawer {
+            display: none;
+            margin-top: 4px;
+            padding: 4px 8px;
+            background: var(--amber-soft);
+            border-left: 3px solid var(--amber);
+            border-radius: 5px;
+            font-size: 0.75rem;
+            color: #78350f;
+            line-height: 1.25;
+        }
+
+        /* PANTALLA D'INICI AMB LA DRA. FLORA I ELS 3 REPTES */
+        .modal-backdrop {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.76);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .start-card {
+            background: white;
+            border-radius: 22px;
+            padding: 20px 24px;
+            max-width: 720px;
+            width: 100%;
+            border: 3px solid var(--moss);
+            box-shadow: 0 14px 32px rgba(0,0,0,0.28);
+        }
+
+        .start-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .modal-flora-svg {
+            flex-shrink: 0;
+            width: 88px;
+            height: 88px;
+            background: #d8f3dc;
+            border-radius: 50%;
+            border: 3px solid var(--moss);
+            overflow: hidden;
+        }
+
+        .start-intro-text h2 {
+            color: var(--forest);
+            font-size: 1.25rem;
+            margin-bottom: 5px;
+        }
+
+        .start-intro-text p {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.35;
+        }
+
+        .central-question {
+            background: var(--mint-soft);
+            border: 2px solid #95d5b2;
+            padding: 9px 12px;
+            border-radius: 12px;
+            color: var(--forest);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .choose-quest-label {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .quest-launchers {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .btn-launch-quest {
+            background: #f8fafc;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-launch-quest:hover {
+            transform: translateY(-2px);
+            border-color: var(--forest);
+            background: var(--mint-soft);
+            box-shadow: 0 5px 12px rgba(27, 67, 50, 0.12);
+        }
+
+        .btn-launch-quest .q-icon {
+            font-size: 1.8rem;
+        }
+
+        .btn-launch-quest .q-num {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--moss);
+        }
+
+        .btn-launch-quest .q-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--forest);
+            line-height: 1.2;
+        }
+
+        .btn-launch-quest .q-desc {
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            line-height: 1.3;
+        }
+
+        /* Modal Final (Revelació post-descoberta) */
+        .modal-card {
+            position: relative;
+            background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+            border-radius: 22px;
+            padding: 22px 28px;
+            max-width: 580px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid #f59e0b;
+            box-shadow: 0 16px 36px rgba(217, 119, 6, 0.35), 0 0 0 6px rgba(254, 243, 199, 0.35);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 105;
+            background: transparent;
+            border-radius: 0;
+        }
+
+        .epic-banner {
+            background: linear-gradient(90deg, #b45309, #d97706, #b45309);
+            color: #fef3c7;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            display: inline-block;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(180, 83, 9, 0.3);
+        }
+
+        .modal-card h2 {
+            color: var(--forest);
+            font-size: 1.45rem;
+            margin-bottom: 8px;
+        }
+
+        .modal-card p {
+            font-size: 1rem;
+            color: var(--ink);
+            margin-bottom: 12px;
+            text-align: left;
+            line-height: 1.45;
+        }
+
+        .phi-explain {
+            background: #ffffff;
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 0.94rem;
+            color: #78350f;
+            line-height: 1.45;
+            box-shadow: inset 0 2px 6px rgba(245, 158, 11, 0.12);
+        }
+
+        .phi-steps {
+            margin: 6px 0 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn-primary-action {
+            background: linear-gradient(180deg, #2d6a4f 0%, #1b4332 100%);
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #081c15;
+            transition: transform 0.15s;
+        }
+
+        .btn-primary-action:hover {
+            transform: translateY(-1px);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA D'INICI: Dra. Flora + Botons directes als 3 Reptes (Zero spoilers) -->
+    <div class="modal-backdrop" id="introModal">
+        <div class="start-card">
+            <div class="start-header">
+                <div class="modal-flora-svg">
+                    <svg viewBox="0 0 120 120" width="88" height="88">
+                        <circle cx="60" cy="60" r="60" fill="#d8f3dc"/>
+                        <circle cx="60" cy="48" r="28" fill="#5c3a21"/>
+                        <circle cx="84" cy="30" r="10" fill="#5c3a21"/>
+                        <path d="M84 22 Q96 14 98 26 Q88 30 84 22 Z" fill="#2d6a4f"/>
+                        <path d="M22 120 Q25 84 60 84 Q95 84 98 120 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                        <polygon points="48,84 60,108 72,84" fill="#40916c"/>
+                        <rect x="53" y="72" width="14" height="14" rx="5" fill="#fed7aa"/>
+                        <circle cx="60" cy="54" r="21" fill="#fed7aa"/>
+                        <path d="M39 50 Q48 34 62 40 Q74 34 81 50 Q70 42 60 44 Q48 42 39 50 Z" fill="#5c3a21"/>
+                        <circle cx="51" cy="54" r="7" fill="rgba(255,255,255,0.65)" stroke="#1e293b" stroke-width="2.2"/>
+                        <circle cx="69" cy="54" r="7" fill="rgba(255,255,255,0.65)" stroke="#1e293b" stroke-width="2.2"/>
+                        <line x1="58" y1="54" x2="62" y2="54" stroke="#1e293b" stroke-width="2.2"/>
+                        <circle cx="51" cy="54" r="2.3" fill="#0f172a"/>
+                        <circle cx="69" cy="54" r="2.3" fill="#0f172a"/>
+                        <path d="M53 64 Q60 70 67 64" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="92" cy="92" r="11" fill="#bae6fd" stroke="#475569" stroke-width="3"/>
+                        <line x1="84" y1="100" x2="76" y2="112" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="start-intro-text">
+                    <h2>Hola! Soc la Dra. Flora 👩‍🔬</h2>
+                    <p>
+                        Benvingut i benvinguda al meu laboratori de botànica! Avui investiguem un enigma matemàtic amagat dins les plantes:
+                    </p>
+                </div>
+            </div>
+
+            <div class="central-question">
+                🌿 Com s'organitza la natura perquè les fulles i les llavors encaixin de manera perfecta i rebin tota la llum?
+            </div>
+
+            <div class="choose-quest-label">Tria el repte on vulguis investigar:</div>
+
+            <div class="quest-launchers">
+                <button class="btn-launch-quest" onclick="selectQuestFromStart(1)">
+                    <span class="q-icon">🔍</span>
+                    <span class="q-num">Repte 1</span>
+                    <span class="q-title">Detectius de les Ombres</span>
+                    <span class="q-desc">Posa a prova els angles 90°, 120° i 144° i observa per què es tapen les fulles.</span>
+                </button>
+
+                <button class="btn-launch-quest" onclick="selectQuestFromStart(2)">
+                    <span class="q-icon">☀️</span>
+                    <span class="q-num">Repte 2</span>
+                    <span class="q-title">Caçadors de Llum Solar</span>
+                    <span class="q-desc">Treu les fileres rectes movent la roda per superar el 85% de llum del sol.</span>
+                </button>
+
+                <button class="btn-launch-quest" onclick="selectQuestFromStart(3)">
+                    <span class="q-icon">🏆</span>
+                    <span class="q-num">Repte 3</span>
+                    <span class="q-title">El Gir Mestre</span>
+                    <span class="q-desc">Afina la punteria fins a descobrir l'angle secret que aconsegueix el 100%!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Final: S'obre NOMÉS després que l'alumne descobreixi la solució (137,5°) -->
+    <div class="modal-backdrop" id="trophyModal" style="display: none;">
+        <canvas id="confettiCanvas"></canvas>
+        <div class="modal-card">
+            <div class="epic-banner">🌟 DESCOBERTA HISTÒRICA! 🌟</div>
+            <h2>ENHORABONA, CIENTÍFIC/A! 🏆🌻</h2>
+            <p>
+                Has trobat l'angle secret de la natura: <strong>137,5°</strong> (l'<strong>Angle d'Or</strong>). Amb aquest gir, totes les fulles i llavors encaixen sense fer-se ombra i reben el <strong>100% de sol</strong>.
+            </p>
+            <div class="phi-explain">
+                <strong>✨ D'on surt aquest número?</strong>
+                <ul class="phi-steps">
+                    <li>La natura fa servir la llista de Fibonacci (<strong>1, 1, 2, 3, 5, 8, 13...</strong>).</li>
+                    <li>Si divideixes un número pel de davant, sempre surt <strong>1,618</strong> (la <strong>Proporció Àuria</strong>).</li>
+                    <li>Si repartim una volta sencera (<strong>360°</strong>) amb aquesta proporció, la part petita mesura exactament <strong>137,5°</strong>!</li>
+                </ul>
+            </div>
+            <button class="btn-primary-action" onclick="closeTrophy()">🚀 Seguir explorant</button>
+        </div>
+    </div>
+
+    <!-- Barra Superior -->
+    <header class="top-bar">
+        <div class="brand-group">
+            <button class="btn-home" onclick="openStartScreen()" title="Tornar a la pantalla d'inici dels reptes">🏠 Inici</button>
+            <div class="brand-titles">
+                <h1>Missió Fotosíntesi: La successió a la natura</h1>
+                <p>Com s'organitza la natura perquè les fulles i les llavors encaixin de manera perfecta?</p>
+            </div>
+        </div>
+        <div class="quests-track">
+            <button class="quest-pill current" id="pill1" onclick="switchQuestDirectly(1)">🔍 1. Detectius de les Ombres</button>
+            <button class="quest-pill" id="pill2" onclick="switchQuestDirectly(2)">☀️ 2. Caçadors de Llum</button>
+            <button class="quest-pill" id="pill3" onclick="switchQuestDirectly(3)">🏆 3. El Gir Mestre</button>
+        </div>
+    </header>
+
+    <!-- Espai Central 100% visible sense Scroll -->
+    <main class="main-grid">
+        <!-- Visor Botànic -->
+        <section class="card garden-stage">
+            <div class="petri-dish">
+                <canvas id="gardenCanvas" width="420" height="420"></canvas>
+            </div>
+
+            <div class="visor-controls">
+                <div class="species-selector">
+                    <button class="btn-species active" id="btnLeaves" onclick="chooseSpecies('leaves')">🪴 Planta (Fulles)</button>
+                    <button class="btn-species" id="btnSunflower" onclick="chooseSpecies('sunflower')">🌻 Gira-sol</button>
+                    <button class="btn-species" id="btnPinecone" onclick="chooseSpecies('pinecone')">🌲 Pinya</button>
+                </div>
+
+                <div class="growth-mode-bar">
+                    <span style="font-size: 0.72rem; font-weight: 700; color: #475569;">Creixement:</span>
+                    <button class="btn-growth active" id="btnStepByStep" onclick="setGrowthMode('step')">🌱 D'una en una</button>
+                    <button class="btn-growth" id="btnInstant" onclick="setGrowthMode('instant')">⚡ De cop</button>
+                    <button class="btn-replay" onclick="replayAnimation()" title="Tornar a veure créixer">↻ Repetir</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panell de Controls i Dra. Flora -->
+        <section class="card">
+            <!-- Objectiu del Repte -->
+            <div class="quest-card">
+                <div class="quest-header-row">
+                    <span class="quest-badge" id="questTag">REPTE 1: DETECTIUS DE LES OMBRES</span>
+                    <div class="pcmat-inline">
+                        <span style="font-size: 0.74rem; font-weight: 700; color: #1b4332;">Clica un angle:</span>
+                        <button class="btn-chip" id="chip90" onclick="jumpToAngle(90)">90°</button>
+                        <button class="btn-chip" id="chip120" onclick="jumpToAngle(120)">120°</button>
+                        <button class="btn-chip" id="chip144" onclick="jumpToAngle(144)">144°</button>
+                    </div>
+                </div>
+                <div class="quest-text" id="questGoal">
+                    El test és buit! Clica els 3 angles de la fitxa PCMAT (<strong>90°</strong>, <strong>120°</strong> i <strong>144°</strong>) per observar com van sortint les fulles i per què es tapen.
+                </div>
+                <button class="btn-next-quest" id="btnNextQuest" onclick="goNextQuest()">
+                    🎉 Repte superat! Passa al següent repte ➡️
+                </button>
+            </div>
+
+            <!-- Control de gir -->
+            <div class="dial-box locked" id="dialBox">
+                <div class="dial-top">
+                    <span style="font-weight: 700; font-size: 0.84rem;">🔄 Angle de gir entre brots:</span>
+                    <span class="angle-num" id="angleValue">--.-°</span>
+                </div>
+                <input type="range" id="angleSlider" min="0" max="360" step="0.1" value="90">
+                <div class="nudge-grid">
+                    <button class="btn-nudge" onclick="stepAngle(-5)">-5°</button>
+                    <button class="btn-nudge" onclick="stepAngle(-0.5)">-0.5°</button>
+                    <button class="btn-nudge" onclick="stepAngle(-0.1)">-0.1°</button>
+                    <button class="btn-nudge" onclick="stepAngle(0.1)">+0.1°</button>
+                    <button class="btn-nudge" onclick="stepAngle(0.5)">+0.5°</button>
+                    <button class="btn-nudge" onclick="stepAngle(5)">+5°</button>
+                </div>
+            </div>
+
+            <!-- Medidor de Llum Solar -->
+            <div class="sun-box">
+                <div class="sun-top">
+                    <span><span id="sunEmoji">🌱</span> Llum del sol aprofitada:</span>
+                    <span id="lightScore" style="font-size: 1.08rem;">0%</span>
+                </div>
+                <div class="light-track">
+                    <div class="light-fill" id="lightFill"></div>
+                </div>
+            </div>
+
+            <!-- Dra. Flora -->
+            <div class="flora-panel">
+                <div class="flora-avatar-box">
+                    <svg viewBox="0 0 120 120" width="50" height="50">
+                        <circle cx="60" cy="60" r="60" fill="#d8f3dc"/>
+                        <circle cx="60" cy="48" r="28" fill="#5c3a21"/>
+                        <circle cx="84" cy="30" r="10" fill="#5c3a21"/>
+                        <path d="M84 22 Q96 14 98 26 Q88 30 84 22 Z" fill="#2d6a4f"/>
+                        <path d="M22 120 Q25 84 60 84 Q95 84 98 120 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                        <polygon points="48,84 60,108 72,84" fill="#40916c"/>
+                        <rect x="53" y="72" width="14" height="14" rx="5" fill="#fed7aa"/>
+                        <circle cx="60" cy="54" r="21" fill="#fed7aa"/>
+                        <path d="M39 50 Q48 34 62 40 Q74 34 81 50 Q70 42 60 44 Q48 42 39 50 Z" fill="#5c3a21"/>
+                        <circle cx="51" cy="54" r="7" fill="rgba(255,255,255,0.65)" stroke="#1e293b" stroke-width="2.2"/>
+                        <circle cx="69" cy="54" r="7" fill="rgba(255,255,255,0.65)" stroke="#1e293b" stroke-width="2.2"/>
+                        <line x1="58" y1="54" x2="62" y2="54" stroke="#1e293b" stroke-width="2.2"/>
+                        <circle cx="51" cy="54" r="2.3" fill="#0f172a"/>
+                        <circle cx="69" cy="54" r="2.3" fill="#0f172a"/>
+                        <path d="M53 64 Q60 70 67 64" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="flora-speech-area">
+                    <div class="flora-top-actions">
+                        <span class="flora-name">Dra. Flora</span>
+                        <button class="btn-hint" onclick="revealHint()">💡 Demanar pista</button>
+                    </div>
+                    <div class="speech-bubble" id="guideSpeech">
+                        Encara no hem plantat res! Clica el botó <strong>90°</strong>, <strong>120°</strong> o <strong>144°</strong> per veure créixer la planta.
+                    </div>
+                    <div class="hint-drawer" id="hintDrawer"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Creat amb IA per Aurora Pelejà - Mentoria PCMAT
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('gardenCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('angleSlider');
+        const angleValue = document.getElementById('angleValue');
+        const lightScore = document.getElementById('lightScore');
+        const lightFill = document.getElementById('lightFill');
+        const sunEmoji = document.getElementById('sunEmoji');
+        const guideSpeech = document.getElementById('guideSpeech');
+        const hintDrawer = document.getElementById('hintDrawer');
+        const btnNextQuest = document.getElementById('btnNextQuest');
+        const dialBox = document.getElementById('dialBox');
+
+        let currentSpecies = 'leaves';
+        let growthMode = 'step';
+        let hasStartedPlanting = false;
+        let currentQuest = 1;
+        let completedQuests = new Set();
+        let testedAngles = new Set();
+        let currentHintIdx = 0;
+        let trophyShown = false;
+        let animFrameId = null;
+        let confettiAnimId = null;
+        let visibleCount = 0;
+        let audioCtx = null;
+
+        function isExactMasterAngle(angleDeg) {
+            return Math.round(angleDeg * 10) === 1375;
+        }
+
+        // Pistes progressives sense regalar el resultat exacte
+        const secretHints = [
+            "💡 <strong>Pista 1:</strong> Els angles enters que divideixen exactament els 360° d'un cercle (com 90°, 120° o 144°) fan línies rectes. Prova d'afegir decimals!",
+            "💡 <strong>Pista 2:</strong> Observa què passa entre <strong>120°</strong> i <strong>144°</strong>. El gir que busquem es troba just en aquesta zona!",
+            "💡 <strong>Pista 3:</strong> La natura fa servir la <strong>successió de Fibonacci</strong> (1, 1, 2, 3, 5, 8, 13...). Si divideixes un terme pel de davant s'acosta a <strong>1,618</strong>. Prova de repartir els 360° d'un cercle amb aquesta proporció!",
+            "💡 <strong>Pista 4:</strong> Situa't prop de <strong>137°</strong> i fes servir els botons <code>+0.1°</code> o <code>-0.1°</code> fins a veure el 100%!"
+        ];
+
+        function beep(freq, time = 0.06, type = 'sine') {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = type;
+                o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                g.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + time);
+                o.connect(g);
+                g.connect(audioCtx.destination);
+                o.start();
+                o.stop(audioCtx.currentTime + time);
+            } catch (e) {}
+        }
+
+        function openStartScreen() {
+            document.getElementById('introModal').style.display = 'flex';
+        }
+
+        function selectQuestFromStart(questNum) {
+            document.getElementById('introModal').style.display = 'none';
+            switchQuestDirectly(questNum);
+            beep(550, 0.1);
+        }
+
+        function switchQuestDirectly(questNum) {
+            currentQuest = questNum;
+            btnNextQuest.style.display = "none";
+
+            [1, 2, 3].forEach(num => {
+                const pill = document.getElementById('pill' + num);
+                pill.classList.toggle('current', num === questNum);
+                pill.classList.toggle('done', completedQuests.has(num));
+            });
+
+            const questTag = document.getElementById('questTag');
+            const questGoal = document.getElementById('questGoal');
+
+            if (questNum === 1) {
+                questTag.textContent = "REPTE 1: DETECTIUS DE LES OMBRES";
+                questGoal.innerHTML = "Clica els 3 angles de la fitxa PCMAT (<strong>90°</strong>, <strong>120°</strong> i <strong>144°</strong>) per observar com van sortint les fulles i per què es tapen.";
+                if (!hasStartedPlanting) {
+                    dialBox.classList.add('locked');
+                    drawEmptySoil();
+                }
+            } else if (questNum === 2) {
+                questTag.textContent = "REPTE 2: CAÇADORS DE LLUM SOLAR";
+                questGoal.innerHTML = "Mou el control lliscant lliurement per trencar les línies rectes i aconseguir més d'un <strong>85% de llum del sol</strong>!";
+                dialBox.classList.remove('locked');
+                if (!hasStartedPlanting) {
+                    hasStartedPlanting = true;
+                    slider.value = 90;
+                }
+                updateStateAndDraw(false);
+            } else if (questNum === 3) {
+                questTag.textContent = "REPTE 3: EL GIR MESTRE";
+                questGoal.innerHTML = "Repte definitiu: afina l'angle de gir fins que les fulles i llavors encaixin al <strong>100% de llum del sol</strong>!";
+                dialBox.classList.remove('locked');
+                if (!hasStartedPlanting) {
+                    hasStartedPlanting = true;
+                    slider.value = 130;
+                }
+                updateStateAndDraw(false);
+            }
+        }
+
+        function closeTrophy() {
+            document.getElementById('trophyModal').style.display = 'none';
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+        }
+
+        function launchBotanicalConfetti() {
+            const cCanvas = document.getElementById('confettiCanvas');
+            if (!cCanvas) return;
+            const cCtx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+
+            const colors = ['#f59e0b', '#fbbf24', '#fde047', '#22c55e', '#40916c', '#84cc16'];
+            const particles = Array.from({ length: 85 }, () => ({
+                x: Math.random() * cCanvas.width,
+                y: -20 - Math.random() * cCanvas.height * 0.5,
+                size: 6 + Math.random() * 7,
+                speedY: 2 + Math.random() * 3.2,
+                speedX: (Math.random() - 0.5) * 2.2,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.12,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                isLeaf: Math.random() > 0.45
+            }));
+
+            function drawConfetti() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.y * 0.03) * 0.6;
+                    p.rot += p.rotSpeed;
+                    if (p.y < cCanvas.height + 30) active = true;
+
+                    cCtx.save();
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate(p.rot);
+                    cCtx.fillStyle = p.color;
+                    if (p.isLeaf) {
+                        cCtx.beginPath();
+                        cCtx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+                        cCtx.fill();
+                    } else {
+                        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    }
+                    cCtx.restore();
+                });
+
+                if (active && document.getElementById('trophyModal').style.display === 'flex') {
+                    confettiAnimId = requestAnimationFrame(drawConfetti);
+                }
+            }
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            confettiAnimId = requestAnimationFrame(drawConfetti);
+        }
+
+        function setGrowthMode(mode) {
+            growthMode = mode;
+            document.getElementById('btnStepByStep').classList.toggle('active', mode === 'step');
+            document.getElementById('btnInstant').classList.toggle('active', mode === 'instant');
+            if (hasStartedPlanting) {
+                triggerDraw(parseFloat(slider.value), true);
+            }
+        }
+
+        function replayAnimation() {
+            if (!hasStartedPlanting) return;
+            triggerDraw(parseFloat(slider.value), true);
+        }
+
+        function chooseSpecies(sp) {
+            currentSpecies = sp;
+            document.getElementById('btnLeaves').classList.toggle('active', sp === 'leaves');
+            document.getElementById('btnSunflower').classList.toggle('active', sp === 'sunflower');
+            document.getElementById('btnPinecone').classList.toggle('active', sp === 'pinecone');
+
+            if (hasStartedPlanting) {
+                triggerDraw(parseFloat(slider.value), true);
+            } else {
+                drawEmptySoil();
+            }
+            beep(480, 0.06);
+        }
+
+        function jumpToAngle(deg) {
+            hasStartedPlanting = true;
+            dialBox.classList.remove('locked');
+            slider.value = deg;
+            if ([90, 120, 144].includes(deg)) {
+                testedAngles.add(deg);
+                const chip = document.getElementById('chip' + deg);
+                chip.classList.add('checked');
+                chip.textContent = deg + '° ✓';
+            }
+            updateStateAndDraw(true);
+            beep(440, 0.06);
+        }
+
+        function stepAngle(delta) {
+            if (!hasStartedPlanting) {
+                hasStartedPlanting = true;
+                dialBox.classList.remove('locked');
+            }
+            let val = parseFloat(slider.value) + delta;
+            val = Math.max(0, Math.min(360, Math.round(val * 10) / 10));
+            slider.value = val;
+            updateStateAndDraw(false);
+        }
+
+        function revealHint() {
+            hintDrawer.style.display = 'block';
+            hintDrawer.innerHTML = secretHints[currentHintIdx];
+            currentHintIdx = (currentHintIdx + 1) % secretHints.length;
+            beep(620, 0.07, 'triangle');
+        }
+
+        function getMaxElements() {
+            if (currentSpecies === 'leaves') return 85;
+            if (currentSpecies === 'sunflower') return 420;
+            return 240;
+        }
+
+        function calcSunlight(angleDeg) {
+            if (isExactMasterAngle(angleDeg)) return 100;
+            if (Math.abs(angleDeg - 137.5) <= 0.25) return 99;
+
+            const rad = angleDeg * Math.PI / 180;
+            const total = 150;
+            const c = 14.5;
+            let pts = [];
+
+            for (let i = 1; i <= total; i++) {
+                let r = c * Math.sqrt(i);
+                let theta = i * rad;
+                pts.push({ x: r * Math.cos(theta), y: r * Math.sin(theta) });
+            }
+
+            let minSum = 0;
+            for (let i = 8; i < total; i++) {
+                let minD = Infinity;
+                for (let j = 0; j < total; j++) {
+                    if (i === j) continue;
+                    let dx = pts[i].x - pts[j].x;
+                    let dy = pts[i].y - pts[j].y;
+                    let d = Math.sqrt(dx * dx + dy * dy);
+                    if (d < minD) minD = d;
+                }
+                minSum += minD;
+            }
+            let avg = minSum / (total - 8);
+            return Math.max(10, Math.min(98, Math.round((avg / 22.8) * 100)));
+        }
+
+        function drawEmptySoil() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            const soilGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 210);
+            soilGrad.addColorStop(0, '#3e2f24');
+            soilGrad.addColorStop(1, '#1e1712');
+            ctx.fillStyle = soilGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = 1;
+            [60, 120, 180].forEach(r => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#86efac';
+            ctx.fill();
+        }
+
+        function renderBotanicalElements(angleDeg, countToDraw) {
+            drawEmptySoil();
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const maxRadius = canvas.width / 2;
+            const rad = angleDeg * Math.PI / 180;
+            const totalMax = getMaxElements();
+
+            if (currentSpecies === 'leaves') {
+                for (let n = countToDraw; n >= 1; n--) {
+                    const progress = n / totalMax;
+                    const dist = 6 + Math.pow(progress, 0.72) * (maxRadius - 36);
+                    const theta = n * rad;
+                    const lx = cx + dist * Math.cos(theta);
+                    const ly = cy + dist * Math.sin(theta);
+
+                    const leafLen = 22 + progress * 38;
+                    const leafWid = 14 + progress * 22;
+
+                    ctx.save();
+                    ctx.translate(lx, ly);
+                    ctx.rotate(theta);
+
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                    ctx.shadowBlur = 7;
+                    ctx.shadowOffsetX = 2;
+                    ctx.shadowOffsetY = 3;
+
+                    const grad = ctx.createLinearGradient(0, 0, leafLen, 0);
+                    if (progress < 0.35) {
+                        grad.addColorStop(0, '#bef264');
+                        grad.addColorStop(1, '#65a30d');
+                    } else if (progress < 0.7) {
+                        grad.addColorStop(0, '#84cc16');
+                        grad.addColorStop(0.7, '#4d7c0f');
+                        grad.addColorStop(1, '#9f1239');
+                    } else {
+                        grad.addColorStop(0, '#4d7c0f');
+                        grad.addColorStop(0.55, '#881337');
+                        grad.addColorStop(1, '#4c0519');
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(leafLen * 0.25, -leafWid, leafLen * 0.85, -leafWid * 0.85, leafLen, 0);
+                    ctx.bezierCurveTo(leafLen * 0.85, leafWid * 0.85, leafLen * 0.25, leafWid, 0, 0);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    ctx.shadowColor = 'transparent';
+                    ctx.strokeStyle = 'rgba(236, 252, 203, 0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+
+                    // Ressaltat groc de l'últim brot mentre creix d'una en una
+                    if (n === countToDraw && countToDraw < totalMax) {
+                        ctx.strokeStyle = '#fde047';
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                ctx.fillStyle = '#ecfccb';
+                ctx.fill();
+
+            } else if (currentSpecies === 'sunflower') {
+                // Corona exterior de pètals
+                const outerPetals = 34;
+                for (let p = 0; p < outerPetals; p++) {
+                    const pa = (p * 2 * Math.PI) / outerPetals;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(pa);
+                    const pGrad = ctx.createLinearGradient(152, 0, 208, 0);
+                    pGrad.addColorStop(0, '#92400e');
+                    pGrad.addColorStop(0.35, '#f59e0b');
+                    pGrad.addColorStop(1, '#fef08a');
+                    ctx.beginPath();
+                    ctx.moveTo(152, -9);
+                    ctx.quadraticCurveTo(185, -13, 208, 0);
+                    ctx.quadraticCurveTo(185, 13, 152, 9);
+                    ctx.closePath();
+                    ctx.fillStyle = pGrad;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Segona corona interior de pètals per donar profunditat
+                const innerPetals = 34;
+                for (let p = 0; p < innerPetals; p++) {
+                    const pa = ((p + 0.5) * 2 * Math.PI) / innerPetals;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(pa);
+                    const pGrad2 = ctx.createLinearGradient(148, 0, 194, 0);
+                    pGrad2.addColorStop(0, '#78350f');
+                    pGrad2.addColorStop(0.45, '#d97706');
+                    pGrad2.addColorStop(1, '#fde047');
+                    ctx.beginPath();
+                    ctx.moveTo(148, -7);
+                    ctx.quadraticCurveTo(175, -10, 194, 0);
+                    ctx.quadraticCurveTo(175, 10, 148, 7);
+                    ctx.closePath();
+                    ctx.fillStyle = pGrad2;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 160, 0, Math.PI * 2);
+                ctx.fillStyle = '#24170e';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#78350f';
+                ctx.stroke();
+
+                const c = 7.7;
+                for (let n = 0; n < countToDraw; n++) {
+                    const r = c * Math.sqrt(n);
+                    const theta = n * rad;
+                    const sx = cx + r * Math.cos(theta);
+                    const sy = cy + r * Math.sin(theta);
+                    const ratio = n / totalMax;
+
+                    ctx.save();
+                    ctx.translate(sx, sy);
+                    ctx.rotate(theta);
+
+                    if (ratio < 0.2) {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+                        ctx.fillStyle = '#84cc16';
+                        ctx.fill();
+                    } else if (ratio < 0.38) {
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 4.4, 3.1, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = '#d97706';
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(1.2, 0, 1.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 5.2, 2.9, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = '#18181b';
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.moveTo(-3.5, -1);
+                        ctx.lineTo(3.5, -1);
+                        ctx.moveTo(-3.5, 1);
+                        ctx.lineTo(3.5, 1);
+                        ctx.strokeStyle = '#a1a1aa';
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+            } else if (currentSpecies === 'pinecone') {
+                const c = 13.1;
+                for (let n = countToDraw; n >= 1; n--) {
+                    const r = c * Math.sqrt(n);
+                    const theta = n * rad;
+                    const px = cx + r * Math.cos(theta);
+                    const py = cy + r * Math.sin(theta);
+                    const sz = 9 + (n / totalMax) * 11;
+
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(theta);
+
+                    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                    ctx.shadowBlur = 5;
+
+                    const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, sz);
+                    grad.addColorStop(0, '#e7e5e4');
+                    grad.addColorStop(0.45, '#92400e');
+                    grad.addColorStop(1, '#451a03');
+
+                    ctx.beginPath();
+                    ctx.moveTo(-sz * 0.6, -sz * 0.75);
+                    ctx.quadraticCurveTo(sz * 1.15, 0, -sz * 0.6, sz * 0.75);
+                    ctx.closePath();
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.strokeStyle = '#291d12';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+
+        function triggerDraw(angleDeg, animateIfStepMode) {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            const maxEl = getMaxElements();
+
+            if (growthMode === 'instant' || !animateIfStepMode) {
+                visibleCount = maxEl;
+                renderBotanicalElements(angleDeg, visibleCount);
+                return;
+            }
+
+            visibleCount = 1;
+            const stepSpeed = currentSpecies === 'leaves' ? 1 : 4;
+            let frameSkip = 0;
+
+            function animateStep() {
+                frameSkip++;
+                if (currentSpecies === 'leaves' && frameSkip % 2 !== 0) {
+                    animFrameId = requestAnimationFrame(animateStep);
+                    return;
+                }
+
+                renderBotanicalElements(angleDeg, visibleCount);
+                if (visibleCount < maxEl) {
+                    visibleCount = Math.min(maxEl, visibleCount + stepSpeed);
+                    animFrameId = requestAnimationFrame(animateStep);
+                }
+            }
+            animFrameId = requestAnimationFrame(animateStep);
+        }
+
+        function checkQuestProgress(angleDeg, light) {
+            if (currentQuest === 1 && testedAngles.size >= 3) {
+                completedQuests.add(1);
+                document.getElementById('pill1').classList.add('done');
+                btnNextQuest.textContent = "🎉 Detectius de les Ombres superat! Anar a Caçadors de Llum ➡️";
+                btnNextQuest.style.display = "block";
+            } else if (currentQuest === 2 && light >= 85) {
+                completedQuests.add(2);
+                document.getElementById('pill2').classList.add('done');
+                btnNextQuest.textContent = "☀️ Caçadors de Llum superat! Anar al Gir Mestre ➡️";
+                btnNextQuest.style.display = "block";
+            } else if (currentQuest === 3 && isExactMasterAngle(angleDeg)) {
+                completedQuests.add(3);
+                document.getElementById('pill3').classList.add('done');
+                if (!trophyShown) {
+                    trophyShown = true;
+                    beep(523.25, 0.12);
+                    setTimeout(() => beep(659.25, 0.12), 130);
+                    setTimeout(() => beep(783.99, 0.25), 260);
+                    setTimeout(() => {
+                        document.getElementById('trophyModal').style.display = 'flex';
+                        launchBotanicalConfetti();
+                    }, 450);
+                }
+            } else {
+                btnNextQuest.style.display = "none";
+            }
+
+            if (isExactMasterAngle(angleDeg)) {
+                guideSpeech.innerHTML = "🤩 <strong>Encaix perfecte (137.5°)!</strong> Cap fulla fa ombra a cap altra. Mira quines espirals més harmonioses!";
+            } else if (light === 99) {
+                guideSpeech.innerHTML = `🔥 <strong>Gairebé ho tens!</strong> Estàs a <strong>${angleDeg.toFixed(1)}°</strong> (99% de llum). Afina només <code>0.1°</code> més!`;
+            } else if (light >= 85) {
+                guideSpeech.innerHTML = "🔥 <strong>Molt bon camí!</strong> Queda poca ombra. Fes servir els botons <code>+0.1°</code> i <code>-0.1°</code> per arribar al 100%!";
+            } else if ([90, 120, 144, 60, 72, 180, 135, 150].some(a => Math.abs(angleDeg - a) < 0.8)) {
+                guideSpeech.innerHTML = `🙈 <strong>No encaixen bé!</strong> Amb <strong>${angleDeg.toFixed(1)}°</strong> els brots formen ratlles rectes i es tapen uns a altres.`;
+            } else {
+                guideSpeech.innerHTML = `🌱 Amb <strong>${angleDeg.toFixed(1)}°</strong> la planta aprofita el <strong>${light}%</strong> de la llum. Encara queden espais buits!`;
+            }
+        }
+
+        function goNextQuest() {
+            if (currentQuest < 3) {
+                switchQuestDirectly(currentQuest + 1);
+                beep(750, 0.1, 'triangle');
+            }
+        }
+
+        function updateStateAndDraw(animateIfStepMode) {
+            if (!hasStartedPlanting) {
+                drawEmptySoil();
+                return;
+            }
+
+            const angle = parseFloat(slider.value);
+            if ([90, 120, 144].includes(angle)) {
+                testedAngles.add(angle);
+                const chip = document.getElementById('chip' + angle);
+                chip.classList.add('checked');
+                chip.textContent = angle + '° ✓';
+            }
+
+            angleValue.textContent = angle.toFixed(1) + '°';
+
+            const light = calcSunlight(angle);
+            lightScore.textContent = light + '%';
+            lightFill.style.width = light + '%';
+
+            if (light < 55) {
+                sunEmoji.textContent = '☁️';
+                lightFill.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+            } else if (light < 85) {
+                sunEmoji.textContent = '⛅';
+                lightFill.style.background = 'linear-gradient(90deg, #f59e0b, #facc15)';
+            } else {
+                sunEmoji.textContent = '🌞';
+                lightFill.style.background = 'linear-gradient(90deg, #eab308, #22c55e)';
+            }
+
+            triggerDraw(angle, animateIfStepMode);
+            checkQuestProgress(angle, light);
+        }
+
+        slider.addEventListener('input', () => {
+            if (!hasStartedPlanting) {
+                hasStartedPlanting = true;
+                dialBox.classList.remove('locked');
+            }
+            updateStateAndDraw(false);
+        });
+
+        drawEmptySoil();
+    </script>
+</body>
+</html>
