@@ -331,6 +331,44 @@
             transform: scale(1.03);
         }
 
+        /* Botó per comptar les espirals de Fibonacci al Repte 3 */
+        .btn-count-spirals {
+            display: none;
+            background: linear-gradient(90deg, #059669, #10b981);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(16, 185, 129, 0.35);
+            transition: transform 0.15s, filter 0.15s;
+        }
+
+        .btn-count-spirals:hover {
+            filter: brightness(1.06);
+            transform: scale(1.03);
+        }
+
+        .btn-count-spirals.active {
+            outline: 2.5px solid #1e293b;
+        }
+
+        /* Targeta de recompte d'espirals */
+        .spiral-count-box {
+            display: none;
+            margin-top: 6px;
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            border-radius: 9px;
+            padding: 6px 10px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: #064e3b;
+            text-align: center;
+        }
+
         /* Columna dreta: Targeta del Repte Actual */
         .quest-card {
             background: var(--mint-soft);
@@ -1082,6 +1120,7 @@
                     <button class="btn-growth" id="btnInstant" onclick="setGrowthMode('instant')">⚡ De cop</button>
                     <button class="btn-replay" onclick="replayAnimation()" title="Tornar a veure créixer">↻ Repetir</button>
                     <button class="btn-spirals" id="btnColorSpirals" onclick="toggleSpiralColors()" title="Pinta les espirals de colors com a la fitxa PCMAT">🌈 Pintar espirals</button>
+                    <button class="btn-count-spirals" id="btnCountSpirals" onclick="toggleCountSpirals()" title="Mostra quantes espirals giren cap a cada costat">🔢 Comptar espirals</button>
                 </div>
             </div>
         </section>
@@ -1165,6 +1204,7 @@
                 <button class="btn-analyze-draw" id="btnAnalyzeDraw" onclick="analyzeCurrentDrawing()">
                     📸 Analitzar aquest dibuix
                 </button>
+                <div class="spiral-count-box" id="spiralCountBox"></div>
             </div>
 
             <!-- 5. DRA. FLORA AMB RETROACCIÓ DINÀMICA I 4 PISTES PROGRESSIVES -->
@@ -1251,6 +1291,9 @@
         let visibleCount = 0;
         let audioCtx = null;
         const btnColorSpirals = document.getElementById('btnColorSpirals');
+        const btnCountSpirals = document.getElementById('btnCountSpirals');
+        const spiralCountBox = document.getElementById('spiralCountBox');
+        let spiralCountVisible = false;
 
         /* Comprova si l'angle actual és exactament 137,5° */
         function isExactGoldenAngle(angleDeg) {
@@ -1438,6 +1481,7 @@
             } else if (hasStartedPlanting) {
                 triggerDraw(parseFloat(slider.value), false);
             }
+            updateCountSpiralsButtonVisibility();
         }
 
         function toggleSpiralColors() {
@@ -1446,7 +1490,53 @@
             if (hasStartedPlanting) {
                 triggerDraw(parseFloat(slider.value), false);
             }
+            updateCountSpiralsButtonVisibility();
             beep(560, 0.06);
+        }
+
+        /* Mostra el botó "Comptar espirals" només al Repte 3 un cop trobat 137,5° i pintades les espirals */
+        function updateCountSpiralsButtonVisibility() {
+            const canShow = currentQuest === 3 && goldenDiscovered && colorSpiralsActive;
+            if (btnCountSpirals) {
+                btnCountSpirals.style.display = canShow ? 'inline-block' : 'none';
+            }
+            if (!canShow) {
+                spiralCountVisible = false;
+                if (btnCountSpirals) btnCountSpirals.classList.remove('active');
+                if (spiralCountBox) spiralCountBox.style.display = 'none';
+            } else if (spiralCountVisible) {
+                renderSpiralCountInfo();
+            }
+        }
+
+        /* Mostra el recompte exacte d'espirals en cada sentit per a la Pinya i el Gira-sol */
+        function renderSpiralCountInfo() {
+            if (!spiralCountBox) return;
+            if (currentSpecies === 'sunflower') {
+                spiralCountBox.innerHTML = '🌻 <strong>Gira-sol (137,5°):</strong> <strong>13 espirals</strong> giren cap a un costat ↻ i <strong>21 espirals</strong> giren cap a l\'altre ↺ <em>(nombres de Fibonacci seguits!)</em>';
+                guideSpeech.innerHTML = '🌻 Al <strong>Gira-sol</strong> hi ha <strong>13 espirals</strong> cap a un costat i <strong>21 espirals</strong> cap a l\'altre! Pots comptar-les sobre el dibuix de colors.';
+            } else if (currentSpecies === 'pinecone') {
+                spiralCountBox.innerHTML = '🌲 <strong>Pinya (137,5°):</strong> <strong>8 espirals</strong> giren cap a un costat ↻ i <strong>13 espirals</strong> giren cap a l\'altre ↺ <em>(nombres de Fibonacci seguits!)</em>';
+                guideSpeech.innerHTML = '🌲 A la <strong>Pinya</strong> hi ha <strong>8 espirals</strong> cap a un costat i <strong>13 espirals</strong> cap a l\'altre! Són nombres consecutius de Fibonacci.';
+            } else {
+                spiralCountBox.innerHTML = '🪴 Canvia al <strong>🌻 Gira-sol</strong> (13 i 21 espirals) o a la <strong>🌲 Pinya</strong> (8 i 13 espirals) per comptar-les!';
+                guideSpeech.innerHTML = '🪴 Selecciona el <strong>Gira-sol</strong> o la <strong>Pinya</strong> per veure i comptar quantes espirals giren cap a cada costat.';
+            }
+            spiralCountBox.style.display = 'block';
+        }
+
+        function toggleCountSpirals() {
+            spiralCountVisible = !spiralCountVisible;
+            if (btnCountSpirals) btnCountSpirals.classList.toggle('active', spiralCountVisible);
+            if (spiralCountVisible) {
+                if (currentSpecies === 'leaves') {
+                    chooseSpecies('sunflower');
+                }
+                renderSpiralCountInfo();
+                beep(680, 0.1, 'triangle');
+            } else if (spiralCountBox) {
+                spiralCountBox.style.display = 'none';
+            }
         }
 
         function openStartScreen() {
@@ -1468,6 +1558,9 @@
 
             btnRecallTrophy.style.display = 'none';
             btnAnalyzeDraw.style.display = 'none';
+            if (btnCountSpirals) btnCountSpirals.style.display = 'none';
+            if (spiralCountBox) spiralCountBox.style.display = 'none';
+            spiralCountVisible = false;
             hintDrawer.style.display = 'none';
             btnNextQuest.style.display = 'none';
             angleTypeTag.style.display = 'none';
@@ -1564,6 +1657,7 @@
                 slider.value = 90;
                 updateStateAndDraw(true);
             }
+            updateCountSpiralsButtonVisibility();
         }
 
         function setGrowthMode(mode) {
@@ -1598,6 +1692,9 @@
             } else {
                 if (currentQuest === 1) updateQuest1MatrixUI();
                 drawEmptySoil();
+            }
+            if (spiralCountVisible) {
+                renderSpiralCountInfo();
             }
             beep(480, 0.06);
         }
@@ -2076,6 +2173,7 @@
                         setTimeout(() => beep(784, 0.22), 200);
                         setTimeout(() => openTrophyModal(), 550);
                     }
+                    updateCountSpiralsButtonVisibility();
                 } else if (Math.abs(angle - 137.5) <= 2.5) {
                     guideSpeech.innerHTML = `🔥 <strong>Molt a prop (${lightPct}% de llum)!</strong> Fes servir els botons <code>+0.1°</code> o <code>-0.1°</code> per clavar el 100%.`;
                 } else {
